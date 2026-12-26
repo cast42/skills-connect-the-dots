@@ -12,9 +12,7 @@ on:
     types: [created, edited]
   
 permissions:
-  # Need `contents: read` to checkout the repository
-  # Need `contents: write` to update the step metadata
-  contents: write
+  contents: read
 
 jobs:
   # Get the current step from .github/script/STEP so we can
@@ -25,6 +23,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v3
+        with:
+          persist-credentials: false
       - id: get_step
         run: |
           echo "current_step=$(cat ./.github/script/STEP)" >> $GITHUB_OUTPUT
@@ -34,6 +34,8 @@ jobs:
   on_fix_the_sidebar_issue_comment:
     name: Check if the issue comment is referencing the correct commit ID
     needs: get_current_step
+    permissions:
+      contents: write
     
     # We will only run this action when:
     # 1. This repository isn't the template repository
@@ -42,6 +44,7 @@ jobs:
     # Reference https://docs.github.com/en/actions/learn-github-actions/expressions
     if: >-
       ${{ !github.event.repository.is_template
+          && github.actor == github.repository_owner
           && needs.get_current_step.outputs.current_step == 2 }}
 
     # We'll run Ubuntu for performance instead of Mac or Windows
@@ -54,14 +57,6 @@ jobs:
         with:
           fetch-depth: 0 # Let's get all the branches
 
-      - name: Dump GitHub comment context
-        id: github_comment_step
-        run: echo '${{ toJSON(github.event.comment) }}'
-        
-      - name: Dump GitHub issue context
-        id: github_issue_step
-        run: echo '${{ toJSON(github.event.issue) }}'
-        
       - name: Check if the issue comment is referencing the required commit ID
         if: contains(github.event.comment.body, needs.find_commit_id.outputs.find_commit_id)
         run: echo 'Found the reference to required commit in the comment'
