@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3
         with:
           persist-credentials: false
       - id: get_step
@@ -56,7 +56,7 @@ jobs:
     steps:
       # We'll need to check out the repository so that we can edit the README
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3
         with:
           fetch-depth: 0 # Let's get all the branches
         
@@ -70,7 +70,7 @@ jobs:
       # and open <details id=X>
       # and set STEP to 'X'
       - name: Update to step X
-        uses: skills/action-update-step@v1
+        uses: skills/action-update-step@d9bba80f3a1e04cfcac832726d703c0dd0adb08a # v1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           from_step: 3
